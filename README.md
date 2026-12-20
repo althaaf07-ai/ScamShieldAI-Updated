@@ -1,30 +1,36 @@
 # 🛡️ ScamShieldAI
 
-### AI-Powered SMS & URL Scam Detection System
+### AI-Powered SMS Spam & Malicious URL Detection System
 
-ScamShieldAI is an intelligent cybersecurity project designed to identify suspicious SMS messages and potentially malicious URLs using Machine Learning and rule-based detection techniques.
+ScamShieldAI is an AI-powered cybersecurity application designed to detect suspicious SMS messages and potentially malicious URLs using Machine Learning, rule-based detection, and VirusTotal threat intelligence.
 
-The system analyzes message content, identifies spam patterns, evaluates suspicious URL characteristics, and generates risk scores to help users recognize potential online scams.
+The application provides an interactive Streamlit dashboard that analyzes messages and URLs, calculates risk scores, identifies suspicious indicators, and generates downloadable PDF security reports.
 
 ## 🚀 Features
 
-- **SMS Spam Detection:** Uses Machine Learning to classify SMS messages as Spam or Ham.
-- **URL Risk Analysis:** Examines URLs for suspicious characteristics.
-- **Risk Scoring:** Assigns risk scores to URLs based on detected warning signs.
-- **Rule-Based Detection:** Identifies suspicious keywords, IP-based URLs, and insecure HTTP connections.
-- **Text Preprocessing:** Cleans and prepares SMS data for machine learning.
-- **Trained ML Model:** Uses a saved classification model and TF-IDF vectorizer.
+- **SMS Spam Detection:** Machine Learning-based classification of SMS messages as Spam or Ham.
+- **URL Risk Analysis:** Identifies suspicious URL characteristics and potential phishing indicators.
+- **AI-Based Risk Scoring:** Calculates risk scores using detection rules.
+- **VirusTotal Integration:** Uses VirusTotal threat intelligence to retrieve URL security information.
+- **Rule-Based Detection:** Detects suspicious keywords, IP-based URLs, and insecure HTTP connections.
+- **PDF Report Generation:** Generates downloadable PDF reports containing analysis results.
+- **Analysis History:** Stores and displays previous analysis records.
+- **Interactive Dashboard:** Provides a user-friendly Streamlit interface.
+- **Threat Classification:** Displays security risk classifications and warning indicators.
 
 ## 🧠 Technologies Used
 
 | Technology      | Purpose                   |
 | --------------- | ------------------------- |
-| Python          | Core programming language |
-| Pandas          | Dataset processing        |
+| Python          | Core programming          |
+| Streamlit       | Interactive web dashboard |
+| Pandas          | Data processing           |
 | NumPy           | Numerical operations      |
 | Scikit-learn    | Machine Learning          |
 | TF-IDF          | Text feature extraction   |
 | Joblib / Pickle | Model persistence         |
+| ReportLab       | PDF report generation     |
+| VirusTotal API  | URL threat intelligence   |
 | Git & GitHub    | Version control           |
 
 ## 📂 Project Structure
@@ -33,6 +39,9 @@ The system analyzes message content, identifies spam patterns, evaluates suspici
 ScamShieldAI/
 │
 ├── app.py
+├── requirements.txt
+├── README.md
+├── .gitignore
 │
 ├── data/
 │   ├── raw/
@@ -40,13 +49,12 @@ ScamShieldAI/
 │   └── analysis_history.csv
 │
 ├── models/
-│   ├── spam_model.pkl
-│   └── tfidf_vectorizer.joblib
 │
 ├── src/
 │   ├── __init__.py
 │   ├── data_preprocessing.py
 │   ├── history.py
+│   ├── pdf_report.py
 │   ├── rule_engine.py
 │   ├── text_detector.py
 │   ├── train_model.py
@@ -57,78 +65,101 @@ ScamShieldAI/
 │   ├── confusion_matrix.png
 │   └── metrics.csv
 │
-├── test_url.py
-├── requirements.txt
-├── .gitignore
-└── README.md
+└── test.py
 ```
+
+_Note: Adjust the structure above to match the actual files in your repository._
 
 ## ⚙️ How It Works
 
-### 1. SMS Detection
+### 1. SMS Spam Detection
 
-- Accepts an SMS message.
-- Preprocesses the input text.
+- Accepts SMS text from the user.
+- Preprocesses the message.
 - Converts text into numerical features using TF-IDF.
-- Uses the trained ML model to classify the message.
-- Returns a Spam or Ham prediction.
+- Applies a trained Machine Learning model.
+- Predicts Spam or Ham.
 
-### 2. URL Analysis
+### 2. URL Security Analysis
 
-- Accepts a URL as input.
-- Checks for suspicious URL characteristics.
-- Identifies potentially risky keywords.
+- Accepts a URL for analysis.
+- Checks suspicious URL characteristics.
+- Detects potentially risky keywords.
 - Evaluates HTTP and HTTPS usage.
-- Generates a risk score based on detected indicators.
+- Calculates a URL risk score.
 
-### 3. Risk Evaluation
+### 3. VirusTotal Threat Intelligence
 
-The URL analyzer considers indicators such as:
+- Integrates with the VirusTotal API.
+- Retrieves URL reputation information.
+- Displays available security detection results.
+- Provides additional threat intelligence for URL analysis.
 
-- IP addresses used instead of domain names.
-- Insecure HTTP connections.
-- Suspicious keywords.
-- Other potentially unusual URL characteristics.
+### 4. PDF Security Reports
+
+- Generates downloadable PDF reports.
+- Includes URL analysis results.
+- Displays risk classifications and security indicators.
+
+### 5. Analysis History
+
+- Saves previous analysis records.
+- Displays historical analysis information.
+- Supports history management.
 
 ## 💻 Installation
 
-**Step 1: Clone the repository**
+### Step 1: Clone the repository
 
 ```bash
 git clone https://github.com/althaaf07-ai/ScamShieldAI.git
 ```
 
-**Step 2: Navigate into the project**
+### Step 2: Navigate into the project
 
 ```bash
 cd ScamShieldAI
 ```
 
-**Step 3: Create a virtual environment**
+### Step 3: Create a virtual environment
 
 ```bash
 python -m venv venv
 ```
 
-**Step 4: Activate the environment (Windows)**
+### Step 4: Activate the environment
+
+Windows PowerShell:
 
 ```powershell
 venv\Scripts\activate
 ```
 
-**Step 5: Install dependencies**
-
-Create a `requirements.txt` containing the dependencies used by the project, then run:
+### Step 5: Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-**Step 6: Run the application**
+### Step 6: Configure VirusTotal API
+
+Create a file named `.streamlit/secrets.toml`:
+
+```toml
+VIRUSTOTAL_API_KEY = "YOUR_API_KEY"
+```
+
+Replace the placeholder with your own API key.
+
+**Important:** Never upload your API key or `secrets.toml` file to GitHub.
+
+### Step 7: Run the application
 
 ```bash
-python app.py
+streamlit run app.py
 ```
+
+Open the local Streamlit URL displayed in your terminal.
 
 ## 📊 Machine Learning
 
@@ -136,7 +167,7 @@ The SMS detection component uses:
 
 - Text preprocessing
 - TF-IDF feature extraction
-- A trained classification model
+- Trained classification model
 - Spam and Ham classification
 
 The trained model and vectorizer are stored in the `models/` directory.
@@ -148,7 +179,7 @@ The trained model and vectorizer are stored in the `models/` directory.
 - Browser extension integration.
 - Advanced URL reputation analysis.
 - Improved detection using continuously updated datasets.
-- User-friendly cybersecurity dashboard.
+- Cloud deployment and monitoring.
 
 ## 👨‍💻 Author
 
@@ -162,4 +193,4 @@ GitHub: https://github.com/althaaf07-ai
 
 ⭐ If you find this project interesting, consider starring the repository!
 
-**Disclaimer:** ScamShieldAI is an educational cybersecurity project. Its predictions are indicators of potential risk and should not be treated as a guarantee that a message or URL is safe or malicious.
+**Disclaimer:** ScamShieldAI is an educational cybersecurity project. Its predictions indicate potential risks and do not guarantee that a message or URL is safe or malicious.
