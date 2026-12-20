@@ -36,7 +36,8 @@ ScamShieldAI/
 │
 ├── data/
 │   ├── raw/
-│   └── processed/
+│   ├── processed/
+│   └── analysis_history.csv
 │
 ├── models/
 │   ├── spam_model.pkl
@@ -45,12 +46,19 @@ ScamShieldAI/
 ├── src/
 │   ├── __init__.py
 │   ├── data_preprocessing.py
+│   ├── history.py
 │   ├── rule_engine.py
 │   ├── text_detector.py
 │   ├── train_model.py
 │   └── url_analyzer.py
 │
+├── reports/
+│   ├── classification_report.csv
+│   ├── confusion_matrix.png
+│   └── metrics.csv
+│
 ├── test_url.py
+├── requirements.txt
 ├── .gitignore
 └── README.md
 ```

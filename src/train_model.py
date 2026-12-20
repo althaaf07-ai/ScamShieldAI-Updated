@@ -1,6 +1,7 @@
 
 import pandas as pd
 import joblib
+import matplotlib.pyplot as plt
 
 from pathlib import Path
 
@@ -15,7 +16,8 @@ from sklearn.metrics import (
     recall_score,
     f1_score,
     classification_report,
-    confusion_matrix
+    confusion_matrix,
+    ConfusionMatrixDisplay
 )
 
 
@@ -28,20 +30,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_PATH = BASE_DIR / "data" / "raw" / "SMSSpamCollection"
 
 MODEL_DIR = BASE_DIR / "models"
-
 MODEL_PATH = MODEL_DIR / "spam_model.pkl"
+
+REPORT_DIR = BASE_DIR / "reports"
 
 
 # ==========================================
 # 2. LOAD DATASET
 # ==========================================
 
-print("Loading dataset...")
+print("\nLoading dataset...")
 
 if not DATA_PATH.exists():
-    raise FileNotFoundError(
-        f"Dataset not found at: {DATA_PATH}"
-    )
+    raise FileNotFoundError(f"Dataset not found: {DATA_PATH}")
 
 df = pd.read_csv(
     DATA_PATH,
@@ -51,39 +52,25 @@ df = pd.read_csv(
     encoding="utf-8"
 )
 
-# Keep only ham and spam records
 df = df[df["label"].isin(["ham", "spam"])]
 
-# Remove missing values
 df = df.dropna(subset=["message"])
 
-# Remove empty messages
 df["message"] = df["message"].astype(str).str.strip()
+
 df = df[df["message"] != ""]
 
-# Remove duplicate messages
-df = df.drop_duplicates()
-
-df = df.reset_index(drop=True)
-
-
-# ==========================================
-# 3. DISPLAY DATASET INFORMATION
-# ==========================================
+df = df.drop_duplicates().reset_index(drop=True)
 
 print("\nDataset loaded successfully!")
-
 print("Total messages:", len(df))
 
 print("\nLabel distribution:")
 print(df["label"].value_counts())
 
-print("\nFirst five messages:")
-print(df.head())
-
 
 # ==========================================
-# 4. PREPARE TRAINING DATA
+# 3. PREPARE DATA
 # ==========================================
 
 X = df["message"]
@@ -102,10 +89,8 @@ print("Testing messages:", len(X_test))
 
 
 # ==========================================
-# 5. BUILD MACHINE LEARNING MODEL
+# 4. BUILD MODEL
 # ==========================================
-
-print("\nTraining model...")
 
 model = Pipeline([
 
@@ -130,21 +115,25 @@ model = Pipeline([
 
 
 # ==========================================
-# 6. TRAIN MODEL
+# 5. TRAIN MODEL
 # ==========================================
+
+print("\nTraining SMS spam detection model...")
 
 model.fit(X_train, y_train)
 
+print("Training completed!")
+
 
 # ==========================================
-# 7. MAKE PREDICTIONS
+# 6. PREDICTIONS
 # ==========================================
 
 y_pred = model.predict(X_test)
 
 
 # ==========================================
-# 8. MODEL EVALUATION
+# 7. EVALUATION METRICS
 # ==========================================
 
 accuracy = accuracy_score(y_test, y_pred)
@@ -152,35 +141,46 @@ accuracy = accuracy_score(y_test, y_pred)
 precision = precision_score(
     y_test,
     y_pred,
-    pos_label="spam"
+    pos_label="spam",
+    zero_division=0
 )
 
 recall = recall_score(
     y_test,
     y_pred,
-    pos_label="spam"
+    pos_label="spam",
+    zero_division=0
 )
 
 f1 = f1_score(
     y_test,
     y_pred,
-    pos_label="spam"
+    pos_label="spam",
+    zero_division=0
 )
 
 
-print("\n================================")
-print("       MODEL EVALUATION")
-print("================================")
+print("\n====================================")
+print("       MODEL EVALUATION RESULTS")
+print("====================================")
 
-print(f"Accuracy:  {accuracy:.4f}")
-print(f"Precision: {precision:.4f}")
-print(f"Recall:    {recall:.4f}")
-print(f"F1 Score:  {f1:.4f}")
+print(f"Accuracy:  {accuracy * 100:.2f}%")
+print(f"Precision: {precision * 100:.2f}%")
+print(f"Recall:    {recall * 100:.2f}%")
+print(f"F1-Score:  {f1 * 100:.2f}%")
 
 
 # ==========================================
-# 9. CLASSIFICATION REPORT
+# 8. CLASSIFICATION REPORT
 # ==========================================
+
+report = classification_report(
+    y_test,
+    y_pred,
+    labels=["ham", "spam"],
+    zero_division=0,
+    output_dict=True
+)
 
 print("\nClassification Report:")
 
@@ -195,32 +195,91 @@ print(
 
 
 # ==========================================
-# 10. CONFUSION MATRIX
+# 9. CONFUSION MATRIX
 # ==========================================
+
+cm = confusion_matrix(
+    y_test,
+    y_pred,
+    labels=["ham", "spam"]
+)
 
 print("\nConfusion Matrix:")
-
-print(
-    confusion_matrix(
-        y_test,
-        y_pred,
-        labels=["ham", "spam"]
-    )
-)
+print(cm)
 
 
 # ==========================================
-# 11. SAVE TRAINED MODEL
+# 10. SAVE EVALUATION REPORTS
 # ==========================================
 
-MODEL_DIR.mkdir(
-    parents=True,
-    exist_ok=True
+REPORT_DIR.mkdir(parents=True, exist_ok=True)
+
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+
+metrics = pd.DataFrame({
+    "Metric": [
+        "Accuracy",
+        "Precision",
+        "Recall",
+        "F1-Score"
+    ],
+    "Score": [
+        accuracy,
+        precision,
+        recall,
+        f1
+    ]
+})
+
+metrics.to_csv(
+    REPORT_DIR / "metrics.csv",
+    index=False
 )
+
+pd.DataFrame(report).transpose().to_csv(
+    REPORT_DIR / "classification_report.csv"
+)
+
+print("\nEvaluation reports saved successfully!")
+
+
+# ==========================================
+# 11. SAVE CONFUSION MATRIX IMAGE
+# ==========================================
+
+display = ConfusionMatrixDisplay(
+    confusion_matrix=cm,
+    display_labels=["Ham", "Spam"]
+)
+
+display.plot(cmap="Blues", values_format="d")
+
+plt.title("ScamShieldAI - SMS Confusion Matrix")
+
+plt.tight_layout()
+
+plt.savefig(
+    REPORT_DIR / "confusion_matrix.png",
+    dpi=300
+)
+
+plt.close()
+
+print("Confusion matrix image saved!")
+
+
+# ==========================================
+# 12. SAVE TRAINED MODEL
+# ==========================================
 
 joblib.dump(model, MODEL_PATH)
 
-print("\n================================")
-print("Model saved successfully!")
-print("Location:", MODEL_PATH)
-print("================================")
+print("\n====================================")
+print("       TRAINING COMPLETED")
+print("====================================")
+
+print("Model saved at:", MODEL_PATH)
+
+print("Reports saved at:", REPORT_DIR)
+
+print("\nAll operations completed successfully!")
