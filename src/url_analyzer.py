@@ -5,6 +5,7 @@ import socket
 import os
 import json
 import base64
+import streamlit as st
 
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
@@ -44,6 +45,24 @@ POPULAR_DOMAINS = [
 VIRUSTOTAL_API_URL = (
     "https://www.virustotal.com/api/v3/urls/"
 )
+
+
+# ==========================================
+# VIRUSTOTAL API KEY CONFIGURATION
+# ==========================================
+
+def get_virustotal_api_key():
+
+    try:
+        api_key = st.secrets.get(
+            "VIRUSTOTAL_API_KEY"
+        )
+    except Exception:
+        api_key = None
+
+    return api_key or os.getenv(
+        "VIRUSTOTAL_API_KEY"
+    )
 
 
 # ==========================================
@@ -100,7 +119,7 @@ def detect_domain_typo(hostname):
 
 def check_virustotal(url):
 
-    api_key = os.getenv("VIRUSTOTAL_API_KEY")
+    api_key = get_virustotal_api_key()
 
     result = {
         "enabled": bool(api_key),
@@ -126,8 +145,7 @@ def check_virustotal(url):
 
     try:
 
-        # VirusTotal URL identifier:
-        # URL-safe Base64 without padding.
+        # URL-safe Base64 without padding
 
         url_id = base64.urlsafe_b64encode(
             url.encode("utf-8")
@@ -177,19 +195,15 @@ def check_virustotal(url):
         )
 
         if malicious > 0:
-
             verdict = "MALICIOUS"
 
         elif suspicious > 0:
-
             verdict = "SUSPICIOUS"
 
         elif total > 0:
-
             verdict = "NO DETECTIONS"
 
         else:
-
             verdict = "UNKNOWN"
 
         result.update({
@@ -215,7 +229,9 @@ def check_virustotal(url):
                 + url_id
             ),
 
-            "message": "Existing VirusTotal report retrieved."
+            "message": (
+                "Existing VirusTotal report retrieved."
+            )
 
         })
 
@@ -546,8 +562,8 @@ def analyze_url(url):
             result["url"]
         )
 
-        # Local heuristic score remains separate
-        # from VirusTotal's external verdict.
+        # Keep local heuristic score separate
+        # from VirusTotal external verdict.
 
         result["score"] = min(
             result["score"],
